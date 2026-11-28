@@ -4,6 +4,7 @@ import { Icon } from '../../components/Icon'
 import { plural } from '../../lib/plural'
 import { keepHyphen } from '../../lib/nobreak'
 import type { GlossaryItem } from '../../types/quran'
+import { t } from '../../i18n'
 
 /** Термин в словаре: закрытым — строка (термин и арабское написание), открытым — карточка с пояснением и аятами */
 export function TermItem({ x, open, onToggle }: { x: GlossaryItem; open: boolean; onToggle: () => void }) {
@@ -20,17 +21,16 @@ export function TermItem({ x, open, onToggle }: { x: GlossaryItem; open: boolean
         <div className="gl-card">
           {/* название и арабское написание — в одной строке; длинное арабское слово переносится, а не налезает на русское */}
           <div className="gl-top"><div className="gl-big" dir="rtl">{x.ar}</div><b className="gl-name">{keepHyphen(x.tr)}</b></div>
-          <span className="gl-tag">ТЕРМИН</span>
+          <span className="gl-tag">{t('ТЕРМИН')}</span>
           <p className="gl-mean">{x.mean}</p>
           {!!x.n && (
-            <button className={'gl-chip' + (refs ? ' on' : '')} onClick={() => setRefs((v) => !v)}>
-              Упоминается в Коране: {x.n} {plural(x.n, 'аят', 'аята', 'аятов')}
+            <button className={'gl-chip' + (refs ? ' on' : '')} onClick={() => setRefs((v) => !v)}>{t('Упоминается в Коране: {n} {plural}', { n: x.n, plural: plural(x.n, 'аят', 'аята', 'аятов') })}
             </button>
           )}
           {refs && x.h && (
             <div className="wd-refs">
               {x.h.map((k) => <button key={k} onClick={() => { const [s, a] = k.split(':'); nav(`/read/${s}?a=${a}&from=link`) }}>{k}</button>)}
-              {(x.n ?? 0) > x.h.length && <span className="gl-more">и ещё {(x.n ?? 0) - x.h.length}</span>}
+              {(x.n ?? 0) > x.h.length && <span className="gl-more">{t('и ещё {n}', { n: (x.n ?? 0) - x.h.length })}</span>}
             </div>
           )}
         </div>

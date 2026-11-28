@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 import { Icon } from '../../components/Icon'
 import { Tour } from '../../components/Tour'
 import { useQuranMeta } from '../../hooks/useQuranMeta'
-import { juzByPage, loadMushafPage, loadSurah, surahByPage, surahGlyph, type Surah } from '../../lib/data'
+import { wbwAvailable, juzByPage, loadMushafPage, loadSurah, surahByPage, surahGlyph, type Surah } from '../../lib/data'
 import { haptic } from '../../lib/telegram'
 import { setSurahCounts } from '../../lib/listen'
 import { RECITERS, setMediaTitle, setReciter, usePlayer, type MemoOptions } from '../../store/player'
@@ -18,13 +18,14 @@ import { readerTour } from './tour'
 import { useFlashAyah } from '../../hooks/useFlashAyah'
 import { useLastRead } from '../../hooks/useLastRead'
 import { usePageReadTimer } from '../../hooks/usePageReadTimer'
+import { t as tx } from '../../i18n'
 
 type Overlay = null | 'pop' | 'menu' | 'picker' | 'search' | 'memo' | 'bookmarks' | 'settings' | { tafsir: [number, number] }
 
 export default function Reader() {
   const meta = useQuranMeta()
   const loc = useLocation()
-  if (!meta) return <div className="reader"><div className="loading">Загрузка…</div></div>
+  if (!meta) return <div className="reader"><div className="loading">{tx('Загрузка…')}</div></div>
   // новый адрес (другая сура/аят) — новый экран чтения с нуля
   return <ReaderInner key={loc.pathname + loc.search} surahs={meta.surahs} juzPages={meta.juzPages} />
 }
@@ -75,7 +76,7 @@ function ReaderInner({ surahs, juzPages }: { surahs: Surah[]; juzPages: number[]
 
   useEffect(() => { setReciter(st.reciter) }, [st.reciter])
   useEffect(() => { setSurahCounts(surahs) }, [surahs])
-  useEffect(() => { setMediaTitle((k) => { const [s, a] = k.split(':'); return `${surahs[+s - 1].name}, аят ${a}` }) }, [surahs])
+  useEffect(() => { setMediaTitle((k) => { const [s, a] = k.split(':'); return tx('{name}, аят {a}', { name: surahs[+s - 1].name, a }) }) }, [surahs])
 
   // ссылка на целую суру (например, из азкаров) открывает её в режиме «Сура» один раз, настройку чтения не меняя
   const [modeOverride, setModeOverride] = useState<ReadMode | null>(search.get('m') === 'sura' ? 'sura' : null)
@@ -205,7 +206,7 @@ function ReaderInner({ surahs, juzPages }: { surahs: Surah[]; juzPages: number[]
     onBookmark: (k) => { haptic.tap(); st.toggleBookmark(k) },
   }), [player.current, player.status, player.memo, player.queue, st, playFrom])
 
-  const opts = useMemo(() => ({ tajweed: st.tajweed, translation: st.translation, wbw: st.wbw }), [st.tajweed, st.translation, st.wbw])
+  const opts = useMemo(() => ({ tajweed: st.tajweed, translation: st.translation, wbw: st.wbw && wbwAvailable() }), [st.tajweed, st.translation, st.wbw])
   const renderPage = useCallback((p: number) => <PageAyahs page={p} surahs={surahs} opts={opts} act={act} />, [surahs, opts, act])
   const onAyahHold = useCallback((key: string) => { const [s, a] = key.split(':').map(Number); setOverlay({ tafsir: [s, a] }) }, [])
   const renderMushaf = useCallback((p: number) => <MushafView page={p} tajweed={st.tajweed} playing={player.current} onAyahHold={onAyahHold} />, [st.tajweed, player.current, onAyahHold])
@@ -290,30 +291,30 @@ function ReaderInner({ surahs, juzPages }: { surahs: Surah[]; juzPages: number[]
       </div>
 
       <div className="rtop">
-        <button className="sq glass" onClick={() => nav(-1)} aria-label="Назад"><Icon id="back" /></button>
+        <button className="sq glass" onClick={() => nav(-1)} aria-label={tx('Назад')}><Icon id="back" /></button>
         <div className="rtitle glass">
-          <div className="t"><b>{surah.name}</b><span>Сура {surah.id} · {surah.mk ? 'Мекканская' : 'Мединская'} · {surah.ayahs} аятов</span></div>
+          <div className="t"><b>{surah.name}</b><span>{tx('Сура {id} ·', { id: surah.id })}{' '}{surah.mk ? tx('Мекканская') : tx('Мединская')}{' '}{tx('· {ayahs} аятов', { ayahs: surah.ayahs })}</span></div>
           <span className="sname">{surahGlyph(surah.id)}</span>
         </div>
       </div>
 
       {memo ? <MemoBar onOpen={() => setOverlay('memo')} /> : (
-        player.status === 'idle' ? <button className="fab" onClick={onFab} aria-label="Слушать"><Icon id="play" /></button> : null
+        player.status === 'idle' ? <button className="fab" onClick={onFab} aria-label={tx('Слушать')}><Icon id="play" /></button> : null
       )}
       {player.error && <div className="memobar glass" style={{ bottom: 'calc(var(--safe-bottom) + 170px)' }}><div className="t"><span>{player.error}</span></div></div>}
 
       <div className="rbar">
-        <button className={'rcircle glass modebtn' + (overlay === 'pop' ? ' open' : '')} onClick={() => setOverlay(overlay === 'pop' ? null : 'pop')} aria-label={'Режим: ' + MODES[mode].label}>
+        <button className={'rcircle glass modebtn' + (overlay === 'pop' ? ' open' : '')} onClick={() => setOverlay(overlay === 'pop' ? null : 'pop')} aria-label={tx('Режим: ') + MODES[mode].label}>
           <Icon id={MODES[mode].icon} />
         </button>
         <Dial page={page} juz={juz} onChange={goPage} onOpenPicker={() => setOverlay('picker')} />
-        <button className="rcircle glass" onClick={() => setOverlay('menu')} aria-label="Меню"><Icon id="grid" /></button>
+        <button className="rcircle glass" onClick={() => setOverlay('menu')} aria-label={tx('Меню')}><Icon id="grid" /></button>
       </div>
 
       {overlay === 'pop' && <ModePop mode={mode} onPick={switchMode} />}
       {overlay === 'menu' && (
         <MenuPanel
-          sub={`${surah.name} · стр. ${page}`} tajweed={st.tajweed} mode={mode}
+          sub={tx('{name} · стр. {page}', { name: surah.name, page })} tajweed={st.tajweed} mode={mode}
           onClose={() => setOverlay(null)}
           playing={player.status === 'playing' || player.status === 'loading'}
           onPlay={() => { if (player.status !== 'idle') { haptic.tap(); player.toggle() } else { setOverlay(null); onFab() } }}
@@ -323,8 +324,8 @@ function ReaderInner({ surahs, juzPages }: { surahs: Surah[]; juzPages: number[]
           onTajweed={() => { haptic.tap(); st.set({ tajweed: !st.tajweed }) }}
           wbw={st.wbw} onWbw={() => { haptic.tap(); st.set({ wbw: !st.wbw }) }}
           onSettings={() => setOverlay('settings')}
-          onGlossary={kulievIx ? () => nav('/glossary', { state: { from: { id: surah.id, name: surah.name, sub: `стр. ${page}` } } }) : undefined}
-          onSajda={kulievIx ? () => nav('/sajda', { state: { from: { id: surah.id, name: surah.name, sub: `стр. ${page}` } } }) : undefined}
+          onGlossary={kulievIx ? () => nav('/glossary', { state: { from: { id: surah.id, name: surah.name, sub: tx('стр. {page}', { page }) } } }) : undefined}
+          onSajda={kulievIx ? () => nav('/sajda', { state: { from: { id: surah.id, name: surah.name, sub: tx('стр. {page}', { page }) } } }) : undefined}
         />
       )}
       {(overlay === 'picker' || overlay === 'search') && (

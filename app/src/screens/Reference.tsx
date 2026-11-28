@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon'
 import { plural } from '../lib/plural'
 import { loadGlossary, loadSajda, surahGlyph, type GlossaryItem, type SajdaData } from '../lib/data'
 import { TermItem } from './glossary/TermItem'
+import { t as tx } from '../i18n'
 
 /** Откуда открыли справочник: сура и страница, чтобы показать их в верхней плашке */
 export interface RefFrom { id: number; name: string; sub: string }
@@ -14,9 +15,9 @@ function RefTop({ title, sub }: { title: string; sub: string }) {
   const from = (useLocation().state as { from?: RefFrom } | null)?.from
   return (
     <div className="rtop ref-top">
-      <button className="sq glass" onClick={() => nav(-1)} aria-label="Назад"><Icon id="back" /></button>
+      <button className="sq glass" onClick={() => nav(-1)} aria-label={tx('Назад')}><Icon id="back" /></button>
       <div className="rtitle glass">
-        <div className="t"><b>{title}</b><span>{from ? `Назад к: ${from.name} · ${from.sub}` : sub}</span></div>
+        <div className="t"><b>{title}</b><span>{from ? tx('Назад к: {name} · {sub}', { name: from.name, sub: from.sub }) : sub}</span></div>
         {from && <span className="sname">{surahGlyph(from.id)}</span>}
       </div>
     </div>
@@ -57,15 +58,15 @@ export function Glossary() {
     <div className="screen az ref" {...swipe}>
       <div className="search" style={{ margin: '0 0 8px' }}>
         <Icon id="search" />
-        <input placeholder="Термин или значение" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input placeholder={tx('Термин или значение')} value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      <p className="az-sub">Арабские выражения и термины · {items ? items.length : '…'} {plural(items?.length ?? 0, 'запись', 'записи', 'записей')}</p>
-      {!items && <div className="loading">Загрузка…</div>}
-      {items && list.length === 0 && <div className="empty">Ничего не найдено</div>}
+      <p className="az-sub">{tx('Арабские выражения и термины ·')}{' '}{items ? items.length : '…'} {plural(items?.length ?? 0, 'запись', 'записи', 'записей')}</p>
+      {!items && <div className="loading">{tx('Загрузка…')}</div>}
+      {items && list.length === 0 && <div className="empty">{tx('Ничего не найдено')}</div>}
       {list.map((x) => <TermItem key={x.tr} x={x} open={open === x.tr} onToggle={() => setOpen(open === x.tr ? null : x.tr)} />)}
-      <div className="kv-src" style={{ padding: '14px 4px' }}>Словарь арабских выражений и терминов — приложение к переводу смыслов Корана Э. Кулиева (издание Комплекса короля Фахда).</div>
+      <div className="kv-src" style={{ padding: '14px 4px' }}>{tx('Словарь арабских выражений и терминов — приложение к переводу смыслов Корана Э. Кулиева (издание Комплекса короля Фахда).')}</div>
     </div>
-    <RefTop title="Словарь" sub="Арабские термины" />
+    <RefTop title={tx('Словарь')} sub={tx('Арабские термины')} />
     </>
   )
 }
@@ -80,20 +81,20 @@ export function SajdaList() {
   return (
     <>
     <div className="screen az ref" {...swipe}>
-      {!sj && <div className="loading">Загрузка…</div>}
+      {!sj && <div className="loading">{tx('Загрузка…')}</div>}
       {sj && (
         <>
-          <p className="az-sub">После прочтения этих аятов желательно совершить земной поклон</p>
+          <p className="az-sub">{tx('После прочтения этих аятов желательно совершить земной поклон')}</p>
           <div className="kv sj">
-            <div className="sj-label">Мольба при земном поклоне</div>
+            <div className="sj-label">{tx('Мольба при земном поклоне')}</div>
             <div className="sj-ar">{sj.dua_ar}</div>
-            <p className="kv-p">{sj.dua_ru} Об этом сообщил {sj.dua_src}.</p>
+            <p className="kv-p">{tx('{dua_ru} Об этом сообщил {dua_src}.', { dua_ru: sj.dua_ru, dua_src: sj.dua_src })}</p>
           </div>
-          <div className="sj-label" style={{ margin: '18px 4px 4px' }}>Места земных поклонов</div>
+          <div className="sj-label" style={{ margin: '18px 4px 4px' }}>{tx('Места земных поклонов')}</div>
           {sj.places.map((p) => (
             <button key={p.n} className="ref-open" onClick={() => nav(`/read/${p.surah}?a=${p.ayah}`, { state: { from } })}>
               <div className="num-badge"><span>{p.n}</span></div>
-              <div className="t"><b>{p.name}</b><span>{p.surah}:{p.ayah} · джуз {p.juz}{p.disputed ? ' · по мнению аш-Шафии' : ''}</span></div>
+              <div className="t"><b>{p.name}</b><span>{tx('{surah}:{ayah} · джуз {juz}', { surah: p.surah, ayah: p.ayah, juz: p.juz })}{p.disputed ? tx(' · по мнению аш-Шафии') : ''}</span></div>
               <Icon id="right" className="icon chev-s" />
             </button>
           ))}
@@ -101,7 +102,7 @@ export function SajdaList() {
         </>
       )}
     </div>
-    <RefTop title="Земные поклоны" sub="15 мест в Коране" />
+    <RefTop title={tx('Земные поклоны')} sub={tx('15 мест в Коране')} />
     </>
   )
 }

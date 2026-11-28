@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { haptic } from '../lib/telegram'
 import { useStore } from '../store/settings'
+import { t as tx } from '../i18n'
 
 /** Шаг экскурса: el — что подсветить (CSS-селектор; нет на экране — шаг пропускается),
  *  без el — пояснение по центру экрана (жест, общий смысл раздела) */
@@ -79,12 +80,12 @@ export function Tour({ id, steps, ready = true, scroll = true }: { id: string; s
         ? <div className="tour-hole" style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} />
         : <div className="tour-dim" />}
       <div className="tour-card" style={cardStyle} onClick={(e) => e.stopPropagation()}>
-        <div className="tour-n">{i + 1} из {list.length}</div>
+        <div className="tour-n">{tx('{n} из {list}', { n: i + 1, list: list.length })}</div>
         <b>{step.title}</b>
         <p>{step.text}</p>
         <div className="tour-btns">
-          {i + 1 < list.length && <button className="skip" onClick={() => { haptic.tap(); finish() }}>Пропустить</button>}
-          <button className="go" onClick={next}>{i + 1 < list.length ? 'Далее' : 'Понятно'}</button>
+          {i + 1 < list.length && <button className="skip" onClick={() => { haptic.tap(); finish() }}>{tx('Пропустить')}</button>}
+          <button className="go" onClick={next}>{i + 1 < list.length ? tx('Далее') : tx('Понятно')}</button>
         </div>
       </div>
     </div>,

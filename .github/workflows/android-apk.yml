@@ -12,6 +12,8 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - name: Сборка сайта для магазинов и синхронизация
         working-directory: app
+        env:
+          VITE_TEST_FEATURES: '1' # разделы, которые видны только в тестовой версии (таджвид, проверка голосом)
         run: |
           npm ci
           npm run sync:android

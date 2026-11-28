@@ -2,6 +2,7 @@
 // Шрифты страниц мусхафа подключены через FontFace — canvas берёт их напрямую, поэтому html-to-image не нужен.
 
 import { loadPageFont, pageFontFamily } from './fonts'
+import { t as tx } from '../i18n'
 
 export interface ShareCard {
   kind: 'ayah' | 'hadith'
@@ -178,7 +179,7 @@ export async function renderShareCard(c: ShareCard, styleIdx = 0): Promise<Blob>
   ctx.fillStyle = accent
   ctx.font = `800 28px ${sans}`
   ;(ctx as unknown as { letterSpacing: string }).letterSpacing = '5px'
-  ctx.fillText(c.kind === 'ayah' ? '۞  АЯТ ДНЯ  ۞' : '۞  ХАДИС ДНЯ  ۞', W / 2, y)
+  ctx.fillText(c.kind === 'ayah' ? tx('۞  АЯТ ДНЯ  ۞') : tx('۞  ХАДИС ДНЯ  ۞'), W / 2, y)
   ;(ctx as unknown as { letterSpacing: string }).letterSpacing = '0px'
   y += 40
 
@@ -203,7 +204,7 @@ export async function renderShareCard(c: ShareCard, styleIdx = 0): Promise<Blob>
 
   ctx.fillStyle = text2; ctx.globalAlpha = 0.6; ctx.font = `700 24px ${sans}`
   ;(ctx as unknown as { letterSpacing: string }).letterSpacing = '4px'
-  ctx.fillText('КОРАН И СУННА', W / 2, H - 78)
+  ctx.fillText(tx('КОРАН И СУННА'), W / 2, H - 78)
   ctx.globalAlpha = 1
 
   return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error('toBlob'))), 'image/png'))

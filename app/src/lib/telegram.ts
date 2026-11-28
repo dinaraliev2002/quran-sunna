@@ -8,6 +8,7 @@ import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 import { ScreenOrientation } from '@capacitor/screen-orientation'
 import { Share } from '@capacitor/share'
 import { SplashScreen } from '@capacitor/splash-screen'
+import { t as tx } from '../i18n'
 
 /** Запущено как установленное приложение (App Store / Google Play), а не в браузере или Telegram */
 export const isNative = Capacitor.isNativePlatform()
@@ -243,7 +244,7 @@ if (isNative) {
     const now = Date.now()
     if (now - lastBack < 2000) { CapApp.exitApp().catch(() => {}); return }
     lastBack = now
-    toast('Нажмите «Назад» ещё раз, чтобы выйти')
+    toast(tx('Нажмите «Назад» ещё раз, чтобы выйти'))
   })
   if (isIos) {
     let sx = 0, sy = 0, edge = false
@@ -312,7 +313,7 @@ export function cloudSet(key: string, value: string) {
  * Пробные вибрации колеса выбора (№ 1–10; 10 — без вибрации). Telegram умеет только свои стили отклика, поэтому там
  * вариант — это стиль (или два подряд); в приложении Android — настоящие импульсы заданной длины и силы (FeedbackPlugin.vibe).
  */
-export const VIBES = ['Прежняя', 'Мягкий толчок', 'Лёгкая', 'Едва заметная', 'Средняя', 'Двойная лёгкая', 'Низкий гул', 'Чёткий щелчок', 'Системный тик', 'Без вибрации']
+export const VIBES = [tx('Прежняя'), tx('Мягкий толчок'), tx('Лёгкая'), tx('Едва заметная'), tx('Средняя'), tx('Двойная лёгкая'), tx('Низкий гул'), tx('Чёткий щелчок'), tx('Системный тик'), tx('Без вибрации')]
 export function vibe(n: number) {
   if (n >= 10) return
   if (n === 1) return haptic.tick()

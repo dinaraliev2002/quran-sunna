@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { baseOf, dayNum, schedule, type Grade, type HifzCard, type MyHifz, type Split } from '../lib/hifz'
 import { parseQh, qhShards, QH_KEY, QH_SHARDS } from '../lib/hifzQuran'
 import { cloudGet, cloudGetBoth, cloudSet, localSet, setHapticPolicy } from '../lib/telegram'
+import { setActiveSources } from '../lib/data'
 import type { ReadMode, Translation, ThemePref, LastRead, TaskId, Settings, Activity } from '../types/settings'
 export type { ReadMode, Translation, ThemePref, LastRead, TaskId, Settings, Activity }
 
@@ -76,6 +77,7 @@ const DEFAULT_SETTINGS: Settings = {
   tours: [],
   mode: 'sura',
   translation: 'ku',
+  tafsir: 'ru_saadi',
   reciter: 'alafasy',
   storyMarks: [],
   tajweed: true,
@@ -95,6 +97,7 @@ const DEFAULT_SETTINGS: Settings = {
   hzPerDay: 1,
   hzDrills: false,
   hzDrillSet: ['gap3', 'gap2', 'build'],
+  azPerDay: 2,
   hzAr: false,
   hzVoicePass: 90,
   hdBukhari: 'main',
@@ -492,3 +495,7 @@ setHapticPolicy((area) => {
   if (!s.hapAll) return false
   return area === 'azkar' ? s.hapAzkar : area === 'hadith' ? s.hapHadith : area === 'quran' ? s.hapQuran : true
 })
+
+// выбранные перевод и тафсир — в загрузку данных (lib/data)
+setActiveSources(useStore.getState().translation, useStore.getState().tafsir)
+useStore.subscribe((s) => setActiveSources(s.translation, s.tafsir))

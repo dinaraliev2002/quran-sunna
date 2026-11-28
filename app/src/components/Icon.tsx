@@ -63,9 +63,12 @@ export function IconSprite() {
   return <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden dangerouslySetInnerHTML={{ __html: `<defs>${html}</defs>` }} />
 }
 
+/** Значки-направления: при письме справа налево (арабский) отражаются по горизонтали */
+const DIRECTIONAL = new Set(['back', 'right', 'skip', 'share'])
+
 export function Icon({ id, className = 'icon', style }: { id: string; className?: string; style?: CSSProperties }) {
   return (
-    <svg className={className} style={style} aria-hidden>
+    <svg className={DIRECTIONAL.has(id) ? className + ' dir-flip' : className} style={style} aria-hidden>
       <use href={`#i-${id}`} />
     </svg>
   )

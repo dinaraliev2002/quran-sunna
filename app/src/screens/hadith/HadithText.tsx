@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from 'react'
 import { isSourcePara } from '../../lib/hadith'
 import { arForFont } from '../../lib/arabicFont'
 import { useStore } from '../../store/settings'
+import { t as tx } from '../../i18n'
 
 // Оформление текста хадиса:
 //  • кто передаёт («Сообщается, что Абу Хурайра сказал:») — обычным шрифтом;
@@ -68,9 +69,9 @@ export function ArParas({ paras }: { paras: string[] }) {
 /** «54. Поистине, правдивость…» → номер и заголовок; «1. Глава: О том…» / «Глава 1. О том…» → «Глава 1» и заголовок */
 export function splitTitle(t: string): { no: string; title: string } {
   // хадисы, стоящие в начале книги до первой главы (у Муслима они подписаны названием книги: «Глава. Книга пятничной молитвы»)
-  if (/^(Глава[.:]?\s*)?Книга/.test(t)) return { no: '', title: 'Вступление к книге' }
+  if (/^(Глава[.:]?\s*)?Книга/.test(t)) return { no: '', title: tx('Вступление к книге') }
   const g = t.match(/^Глава\s+(\d{1,4})\.\s*(.*)$/)
-  if (g) return { no: `Глава ${g[1]}`, title: g[2] }
+  if (g) return { no: tx('Глава {n}', { n: g[1] }), title: g[2] }
   const m = t.match(/^(\d{1,4})\.\s*(.*)$/)
   if (!m) return { no: '', title: t }
   const rest = m[2]
@@ -80,7 +81,7 @@ export function splitTitle(t: string): { no: string; title: string } {
   const h = rest.match(/^Глава(?:\s*[:.]\s*|\s+(?=(?:о|об|обо|про)\s)|\s*$)(.*)$/i)
   // «Глава: Глава о том…» — второе «Глава» тоже лишнее
   const title = h ? h[1].replace(/^Глава\s+(?=(?:о|об|обо|про)\s)/i, '') : rest
-  return { no: `Глава ${m[1]}`, title: h ? cap(title) : rest }
+  return { no: tx('Глава {n}', { n: m[1] }), title: h ? cap(title) : rest }
 }
 
 /** Первая буква названия — заглавная (кавычки и скобки в начале пропускаем) */

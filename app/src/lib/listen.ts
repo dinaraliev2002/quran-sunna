@@ -2,6 +2,7 @@
 import { useStore } from '../store/settings'
 import { playerCfg, setMediaTitle, setReciter, usePlayer } from '../store/player'
 import type { Surah } from './data'
+import { t } from '../i18n'
 
 let counts: number[] = []
 
@@ -21,7 +22,7 @@ export function listenSurah(surahs: Surah[], sid: number, from?: number) {
   counts = surahs.map((s) => s.ayahs)
   const st = useStore.getState()
   setReciter(st.reciter)
-  setMediaTitle((k) => { const [a, b] = k.split(':'); return `${surahs[+a - 1].name}, аят ${b}` })
+  setMediaTitle((k) => { const [a, b] = k.split(':'); return t('{name}, аят {b}', { name: surahs[+a - 1].name, b }) })
   const f = from ?? resumeAyah(sid, sr.ayahs)
   usePlayer.getState().play(Array.from({ length: sr.ayahs - f + 1 }, (_, i) => `${sid}:${f + i}`), 0)
 }
